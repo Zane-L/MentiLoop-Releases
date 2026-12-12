@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-12
+
+### Added
+- Full-featured Desktop Workbench UI (`mentiloop.adapters.desktop_ui_html` + `mentiloop.adapters.desktop_api`) aligned with Google Antigravity 2.0, Claude Desktop, and ChatGPT Desktop:
+  - **Complete Conversation Lifecycle CRUD**: Inline `•••` & right-click context menu for **Pin to Top**, **Rename**, **Fork / Branch**, **Export Markdown / JSON**, **Archive & Restore**, and **Delete Conversation**.
+  - **Two-Column 6-Category Settings Center (`Ctrl+,`)**: General & Bilingual UI (`English` / `Chinese` + Dark/Light themes + Background Daemon persistence), Multi-Profile Model Manager with live **`Test Connection`**, Agent Permissions & Safety Hard-Brakes, 2-Tier Persistent Memory CRUD & Project `AGENTS.md` editor, Visual + JSON **MCP Server & Skills Hub**, and Mobile/DingTalk Cross-Device Relay + Windows Shortcuts (`Ctrl+N`, `Ctrl+K`, `Ctrl+B`, `Ctrl+Shift+B`, `Shift+Tab`).
+  - **Rich Multi-Modal Composer & Live Telemetry Bar**: `+ Attach` native file picker & drag-and-drop, `@` workspace file mention autocomplete, inline Model Profile & Freedom Mode pills, Side Q&A (`/btw`) toggle, and live `ctx [used / window]` + `KV-Cache %` + 1-click `Compact` bar.
+  - **5-Tab Auxiliary Workbench Pane**: **Changes & Rewind** (visual file changes + 1-click Time-Travel pre-action snapshot rollback), **Tasks & Agents** (Subagents, Follow-ups, Persistent Terminals), **Artifacts Canvas** (live sandboxed HTML/SVG preview & code viewer), **50k-File AST RepoMap**, and **Live Trace**.
+
 ## [0.3.0] - 2026-12-12
 
 ### Added
