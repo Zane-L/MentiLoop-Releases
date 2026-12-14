@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.3] - 2026-12-14
+
+### Added & Fixed
+- **Cross-Platform Multi-Terminal & TUI Zero-Interruption Session Switching (`mentiloop.management`, `mentiloop.control_server`, `mentiloop.control_client`, `mentiloop.chat`, `mentiloop.terminal_ui`)**:
+  - Upgraded `ManagementProtocol` to PID-scoped multi-client attachment (`attach_foreground`, `unbind_run`, `attached_run_ids`) so multiple terminal windows, SSH tabs, or tmux panes on Linux, macOS, and Windows attach concurrently in the same workspace without `FOREGROUND_ALREADY_ATTACHED`, and exiting one terminal never interrupts any other terminal or background session.
+  - Updated terminal TUI `/sessions`, `/switch`, `/new`, and added `/bg` (`Ctrl+B`) to unbind and hand off active sessions (`unbind_chat_run(..., handoff=True)`) instead of calling `end_chat_run`, allowing sessions to continue running in the parallel `BrainSupervisor` worker pool while switching conversations.
+  - Added live background status indicators (`bg N running` / `bg N approval`) in the terminal TUI status bar and `[RUNNING]` / `[APPROVAL]` / `[ATTACHED]` badges in `/sessions`.
+- **Zero-Flag Cross-Platform `mentiloop web` & Mobile `/m` Session Switching Parity (`mentiloop.cli`, `mentiloop.desktop_app`, `mentiloop.adapters.web_console`)**:
+  - Enabled `mentiloop web` out-of-the-box without requiring `--db` or `--control-socket` on Linux, macOS, and Windows (auto-starting `ManagedControl` with 4 parallel background workers and live token streaming).
+  - Preserved active background sessions on window close across Linux and macOS (`desktop_app.py`) and added `mobSwitchEpoch` view fencing + per-session `sendingMobileByRun` / `mobileOptimisticByRun` isolation to `/m`.
+
 ## [1.0.2] - 2026-12-14
 
 ### Added
