@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.6] - 2026-12-14
+
+### Fixed & Improved
+- **Cross-Platform Subprocess Output Decoding, Non-ASCII `.ps1` BOM & >64KB SSE UTF-8 Safety**:
+  - Upgraded hybrid UTF-8 / UTF-16 / GB18030 subprocess decoding (`decode_command_bytes` + streaming tail assembly), added `PYTHONIOENCODING=utf-8` / `PYTHONUTF8=1` defaults for child commands and Windows PTY sessions, wrote UTF-8 BOM selectively for non-ASCII Windows PowerShell scripts (`.ps1`/`.psm1`/`.psd1`), and reassembled >64 KB single SSE lines prior to UTF-8 decoding.
+- **Full Multi-API & Custom-API Visual Manager + REST/CLI CRUD**:
+  - Redesigned the `Models & APIs` manager with a Configured APIs list (`Use`, `Test`, `Edit`, `Clone`, `Delete`), non-destructive `+ Add Custom API` & provider templates (`OpenAI`, `DeepSeek`, `Qwen`, `SiliconFlow`, `OpenRouter`, `Gemini`, `vLLM / SGLang`, `Ollama`), fetched `/models` picker chips, API key visibility toggle, custom context window size, dedicated `/api/desktop/models/*` REST endpoints with key-domain isolation, and CLI `/config list|add|set|use|remove`.
+
 ## [1.0.5] - 2026-12-14
 
 ### Added & Fixed
