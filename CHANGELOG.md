@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.5] - 2026-12-14
+
+### Added & Fixed
+- **Surgical Diff-Preview Rewind, Transparent Zlib Snapshot Compression & 256 MB Rolling Quota (`mentiloop.time_travel`, `mentiloop.chat`, `mentiloop.adapters.desktop_ui_html`)**:
+  - Added unified line-by-line red/green diff computation (`difflib.unified_diff`), `+added`/`-removed` counts, and conflict tags to `rewind_workspace(..., dry_run=True)` and `#rewindConfirmModal`, paired with per-file selection checkboxes (`files=[...]`) so users can inspect and selectively rewind only desired files.
+  - Added automatic pre-rewind undo snapshots (`undo_action_id`) returned by `rewind_workspace` alongside a 1-click `[Undo Rewind]` recovery banner in Desktop UI and `/rewind <undo_action_id>` hint in Terminal TUI.
+  - Enabled transparent `MLZ1\x00` `zlib` compression on new deduplicated snapshot blobs (full backwards compatibility with legacy raw blobs), automatic session snapshot reclamation on deletion (`purge_session_snapshots`), and a configurable `256 MB` rolling snapshot disk quota (`_enforce_snapshot_quota_tx`, overridable via `MENTILOOP_SNAPSHOT_QUOTA_MB`).
+- **True In-Place Turn Regeneration & Variant Switcher (`mentiloop.time_travel`, `mentiloop.rpc_registry`, `mentiloop.adapters.desktop_api`, `mentiloop.adapters.web_console`, `mentiloop.chat`)**:
+  - Replaced `ctxForkSession`-based regeneration with `ControlStore.regenerate_session_turn` (`POST /api/desktop/sessions/regenerate` and Terminal TUI `/regenerate` | `/regen`), regenerating answers strictly in-place inside the same conversation without creating duplicate fork entries in the sidebar.
+  - Preserved prior answer snapshots on `TURN_REGENERATED` events so `_extract_conversation_items` exposes multi-version `variants` rendered with an interactive `‹ 1 / N ›` switcher pill on assistant turns.
+- **Zero-Escape Built-In Multi-Format File Viewer & Linked Left-Sidebar File Tree (`mentiloop.file_preview`, `mentiloop.adapters.web_ui_assets`, `mentiloop.adapters.web_console`, `mentiloop.adapters.desktop_api`, `mentiloop.adapters.desktop_ui_html`)**:
+  - Automatically linkified Windows paths, POSIX paths, `file:///` links, Markdown file links, and workspace filenames in AI responses into clickable `.ap-file-chip` pills.
+  - Clicking any file chip or tool file pill highlights and locates the file in the new left-sidebar `[Chats | Files]` workspace tree and opens it **100% inside MentiLoop's built-in Preview Browser Pane** without ever auto-launching external apps (explicit `[External App]` and `[Folder]` controls remain available in the preview toolbar).
+  - Built a zero-dependency cross-platform preview engine (`mentiloop/file_preview.py`) supporting interactive 16:9 `.pptx` slide decks (shapes, typography, tables, embedded images), multi-sheet `.xlsx`/`.csv`/`.tsv` tables, `.docx` formatted documents, native PDF / image / audio / video streaming (`/api/desktop/file-raw`), live Markdown/HTML/SVG with Source toggle, line-numbered code (`:line` / `#Lline`), and `.zip` / binary fallbacks with strict credential-path protection.
+
 ## [1.0.4] - 2026-12-14
 
 ### Fixed
