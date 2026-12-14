@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.7] - 2026-12-14
+
+### Fixed & Improved
+- **SSE Framing vs. Assembled Payload Size Accounting**:
+  - Measured actual assembled assistant content, reasoning, and tool-call payload bytes instead of raw SSE JSON envelope bytes, eliminating false `response_too_large` aborts on long code generation turns while keeping an anti-DoS wire guard.
+- **True Persistent Autonomous Self-Healing & KV-Cache-Safe Recovery Guidance**:
+  - Added immediate in-request `stream=False` failover on corrupted SSE frames plus bounded cross-turn automatic recovery (`RETRY_MODEL_http`) for `response_too_large`, `invalid_response`, and malformed tool calls across Windows Desktop, CLI/TUI, and Web Workbench, injecting ephemeral `last_cognition_recovery` chunking facts without busting the prompt KV cache, and auto-waking stalled `BLOCKED_MODEL_response_too_large` runs on startup.
+- **Cohesive Multi-Step Assistant Turn Grouping & Clean Copy UX**:
+  - Merged consecutive assistant tool steps within a single user turn into one unified assistant turn block with a single bottom action bar, suppressed UI chrome (`✦` / `Copy` / `Regenerate` / `Branch` / `Rewind`) from text selection, updated incremental `after_seq` polling in-place, and upgraded the error banner to display live background auto-recovery progress.
+
 ## [1.0.6] - 2026-12-14
 
 ### Fixed & Improved
