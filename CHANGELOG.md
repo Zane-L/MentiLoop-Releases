@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.2] - 2026-12-14
+
+### Added
+- **True Multi-Session Parallel Execution & Independent Pop-Out Windows (`mentiloop.execution_policy`, `mentiloop.chat_lifecycle`, `mentiloop.desktop_app`, `mentiloop.adapters.desktop_ui_html`)**:
+  - Scaled default background `brain_workers` pool to `4` parallel cognitive workers (configurable `1–16` in Settings -> `Permissions & Safety`) so multiple chat sessions and subagents think, stream tokens, and execute tools concurrently without queuing behind one another.
+  - Added epoch-fenced (`viewSwitchEpoch`) lock-free session switching and per-session `sendingByRun` / `optimisticByRun` isolation: switching between chats never interrupts running tasks, never leaks optimistic messages across chats, and never snaps back on late in-flight responses.
+  - Added live sidebar background activity indicators (pulsing blue for active background cognition/actions, pulsing amber for background approval requests, emerald green for newly completed background tasks) plus **Open in New Window (`Ctrl+Shift+N`)** to run multiple native windows side-by-side.
+  - Updated `_has_busy_agent_run` window-close protection to inspect `is_busy` across all concurrent sessions, automatically minimizing to the Windows System Tray whenever any background chat is still working.
+
 ## [1.0.1] - 2026-12-14
 
 ### Fixed
