@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-12-14
+
+### Fixed
+- **OpenAI-Compatible / Responses-API Proxy Streaming Compatibility (`mentiloop.brain`, `mentiloop.model_router`)**:
+  - Removed unconditional `stream_options: {"include_usage": true}` injection by default during `stream=True` requests so OneAPI / NewAPI / Responses-API translation gateways stream tokens immediately without stalling or returning empty `completion_tokens: 0` SSE streams.
+  - Added protocol-driven empty-stream fallback (`force_non_stream=True` on final retry after repeated `empty_response` SSE frames) and raised default `max_retries` to `3`.
+- **Desktop Background Worker Live Token Streaming & Accurate Thinking Indicator (`mentiloop.brain_worker`, `mentiloop.brain_supervisor`, `mentiloop.control_server`, `mentiloop.supervision_state`)**:
+  - Wired `MENTILOOP_LIVE_STREAM_DIR` and `work['run_id']` from `control_server` / `BrainSupervisor` into `brain_worker` so Desktop GUI streams live assistant tokens and `<think>` reasoning deltas at `45ms` granularity.
+  - Exposed live `cognition_active` lease status in `autonomy_health` so the Desktop `"Thinking..."` indicator tracks active cognition accurately across single and multi-step turns.
+- **Self-Healing Error Card & In-Place Turn Retry (`mentiloop.adapters.desktop_api`, `mentiloop.adapters.web_console`, `mentiloop.adapters.desktop_ui_html`)**:
+  - Matched `BLOCKED_MODEL_*`, `RETRY_MODEL_*`, `CONTEXT_BUDGET_BLOCKED`, and `BUDGET_EXHAUSTED` events in `_detect_unresolved_model_error` and added `POST /api/desktop/rearm` so clicking **Retry** wakes stalled turns in-place without duplicating user messages.
+
 ## [1.0.0] - 2026-12-14
 
 ### Added
