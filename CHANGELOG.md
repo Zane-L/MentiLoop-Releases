@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-12-14
+
+### Added
+- **Minimalist 3-Layer (L1/L2/L3) Bilingual Desktop Workbench (`mentiloop.adapters.desktop_ui_html`)**:
+  - **6-Anchor Distraction-Free L1 Workspace**: Collapsible conversation sidebar (`Ctrl+B`), centered empty-state hero composer transitioning smoothly into a bottom-docked conversation composer, 4-pill glass composer footer (`+` / `Model` / `Mode` / `Context Ring`), hover-only message action bar (`Copy` / `Edit & Resend` / `Regenerate` / `Fork` / `Rewind`), and an on-demand 3-tab right Inspector Drawer (`Changes` / `Activity` / `Preview` + `More` overflow).
+  - **Global Command Palette (`Ctrl+K`) & 100% Complete Bilingual Dictionary (`English` / `Chinese`)**: Zero static search clutter in the sidebar, instant fuzzy session & command jump, monochrome 1.5px vector iconography, and complete Dark/Light semantic theming.
+  - **Multimodal Vision & Clipboard Screenshot Paste (`Ctrl+V`)**: Paste screenshots directly from the clipboard or drag-and-drop images, PDFs, and source files with live thumbnails, SHA-256 content-addressed staging (`POST /api/desktop/upload-attachment`), and automatic `supports_vision` profile detection.
+  - **Live Reasoning (`<think>`) Stream & Flicker-Free Streaming Markdown (`apSplitStreamingFences`)**: Real-time streaming of reasoning tokens (`LiveStreamWriter.append_reasoning`) into collapsible thought cards, plus a stateful line-level code-fence parser supporting unclosed streaming blocks and nested 4-backtick fences without DOM layout jitter.
+  - **Safe Time-Travel Rewind Preview (`dry_run`) & Inline Self-Healing Cards**: Conflict-checked file diff confirmation modal before rolling back workspace snapshots, inline bottom-anchored tool approval cards (`Allow Once` / `Switch to Auto` / `Deny`), and actionable inline API error cards (`401` / `429` / timeout / proxy) with 1-click `Open Model Settings` and `Retry`.
+- **CLI <-> Desktop Session Unification & Multi-Project Context Pinning**:
+  - Automatic discovery and seamless hydration of project-local `<workspace>/.mentiloop-chat` CLI sessions inside the Desktop sidebar, plus per-session workspace binding (`resolve_workspace_for_request`) eliminating cross-project `@`-file, `AGENTS.md`, and `RepoMap` drift.
+- **Zero-Trust Loopback Architecture & Native Windows Shell Integration**:
+  - Default `127.0.0.1` loopback binding (zero Windows Firewall prompt on startup, zero unintended LAN exposure) paired with an on-demand `0.0.0.0` ticket-enforced LAN Mobile Relay listener when `Mobile QR` is opened and 1-click `Revoke All` device session teardown.
+  - Native Windows `Shell_NotifyIconW` System Tray minimize-to-tray when background tasks or daemon persistence are active, single-instance native window restore & focus (`POST /api/desktop/focus-window`), persistent window geometry (`window_bounds.json`), Windows `AppUserModelID` taskbar grouping, and optional `{app}\bin` user `PATH` registration in the `.exe` installer.
+
+### Fixed
+- **Windows Proxy, GBK Console Encoding & `.cmd` MCP Spawning**:
+  - `mentiloop.brain` and `test_model_connection` now respect Windows system/environment HTTP(S) proxies and explicit per-profile `proxy_url` settings for cloud APIs while automatically bypassing proxies for `127.0.0.1` / `localhost` (`Ollama` / `vLLM`).
+  - `decode_command_bytes` decodes UTF-8 first and falls back cleanly to lossless `gb18030` / system ANSI codepages on Windows, eliminating GBK (`CP936`) mojibake in `ping`, `ipconfig`, `dir`, and compiler outputs.
+  - `resolve_executable_for_spawn` resolves Windows `.cmd` / `.bat` shims (`npx`, `npm`, `pnpm`, `uvx`) via `shutil.which` without `shell=True`, making Node/Python stdio MCP servers work out-of-the-box on Windows.
+  - Fixed C# `MentiLoopLauncher` working directory (`%USERPROFILE%` instead of read-only `Program Files`) and added synchronous `--quit-running` process shutdown hooks in Inno Setup for lock-free in-place Windows `.exe` upgrades.
+
 ## [0.4.0] - 2026-12-12
 
 ### Added
