@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.4] - 2026-12-14
+
+### Fixed
+- **Instant Non-Streaming Failover & Autonomous Self-Healing for Empty / Mid-Stream Proxy Responses (`mentiloop.brain`, `mentiloop.response_protocol`, `mentiloop.model_router`, `mentiloop.model_config`, `mentiloop.brain_worker`, `mentiloop.chat`)**:
+  - Upgraded `OpenAICompatibleProvider.decide` to switch immediately to `stream=False` (`force_non_stream = empty_stream_hits >= 1`) after `0.35s` on the very next attempt whenever an upstream load-balancing gateway (such as NewAPI / OneAPI / Responses-API proxies) aborts an active `HTTP 200 text/event-stream` channel with `completion_tokens: 0` (`empty_response`) or an inline SSE error envelope (`upstream_sse_error`), allowing upstream gateways to perform clean server-side channel failover without dropping user turns.
+  - Raised built-in transport defaults to `timeout = 300.0s` and `max_retries = 5` (`6` total in-request attempts) and preserved `last_err_detail` across retry backoffs for accurate diagnostic telemetry.
+  - Mapped residual `empty_response` and `upstream_sse_error` failures across both background `brain_worker` (Desktop GUI, Web Console, background daemon) and interactive Terminal TUI (`chat.py`) onto transient automatic backoff recovery (`RETRY_MODEL_http`) instead of permanently hard-blocking sessions on `BLOCKED_MODEL_invalid_response`.
+- **Windows Subprocess `result.json` Settlement & Atomic File-Replace Race Fix (`mentiloop.runner`, `mentiloop.runtime`)**:
+  - Fixed `_collect_windows` in `runner.py` so exited child processes whose stdout/stderr pipes have already closed settle directly to `SUCCEEDED` / `FAILED` without writing a transient `status: "UNKNOWN"` frame.
+  - Hardened `atomic_json` and `Runtime.inspect` in `runtime.py` with per-PID/thread temporary filenames and bounded `PermissionError` backoff retries on `os.replace` and `read_text`, eliminating Windows NTFS file-lock races against `control_server`'s 30ms action poller.
+
 ## [1.0.3] - 2026-12-14
 
 ### Added & Fixed
