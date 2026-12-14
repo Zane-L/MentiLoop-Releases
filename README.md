@@ -81,7 +81,7 @@ Built to minimize cost, latency, and long-horizon amnesia:
 
 ### Option A: Windows Desktop App (`.exe` — No Python Required)
 
-1. Download **`MentiLoop-Setup-1.0.7-x64.exe`** from [**GitHub Releases**](https://github.com/Zane-L/MentiLoop-Releases/releases/latest) and run the installer.
+1. Download **`MentiLoop-Setup-1.0.8-x64.exe`** from [**GitHub Releases**](https://github.com/Zane-L/MentiLoop-Releases/releases/latest) and run the installer.
 2. Double-click **MentiLoop** on your Desktop (or right-click any project folder in Windows Explorer and choose **Open in MentiLoop**).
 3. On first launch, choose a 1-click preset (**OpenAI**, **DeepSeek**, **Qwen**, or **Local Ollama**) in the 30-second quick-setup card, paste your API key (or click **Start Immediately** for local Ollama), and start building in the **Minimalist 3-Layer Bilingual Workbench** (`Ctrl+K` command palette, `Ctrl+V` screenshot paste, live `<think>` reasoning stream, safe `/rewind` preview, and system-tray background execution)!
 
