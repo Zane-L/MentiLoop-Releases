@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.11] - 2026-12-15
+
+### Fixed
+- **Sub-Agent Report Alignment & Windows Archive `O_BINARY` Fix**:
+  - Rendered delegated `subrun-report:*` observations cleanly as collapsible `Sub-agent Report` assistant tool cards across Desktop, Web, Mobile `/m`, and CLI instead of leaking raw JSON as fake user bubbles.
+  - Fixed a Windows text-mode `os.open` bug (`ARCHIVE_CORRUPT_OR_MISSING` on compressed `.apz` packs containing `0x1A`) that could silently stall `TOOL_BATCH` execution after context checkpointing, and eliminated orphaned `.live_streams` `.tmp` files.
+
 ## [1.0.10] - 2026-12-15
 
 ### Fixed
