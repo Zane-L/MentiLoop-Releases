@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.14] - 2026-12-15
+
+### Fixed & Improved
+- **Native Windows Explorer Reveal & `sandbox:` Preview Resolution**:
+  - Fixed the Preview Pane **Open Folder** button silently failing on Windows by using Win32 Shell COM `SHOpenFolderAndSelectItems` (with `ShellExecuteW` `SW_SHOWNORMAL` fallback), exempting `explorer`/`wt` from silent background window suppression, and stripping `sandbox:` file link prefixes.
+- **Clean Workspace Root via `.cache/{scripts,assets,previews,tmp}`**:
+  - Standardized intermediate scripts, crops, slide previews, and temporary scratch data into `.cache/` subdirectories (keeping user deliverables clean at root) and moved `.cache` collapsed to the bottom of the Workspace File Tree with seamless built-in preview resolution.
+- **Collapsed Multi-Step Execution Trace Across Desktop, Web & Mobile `/m`**:
+  - Folded multi-step tool chains, terminal sessions, progress notifications, sub-agent polls, and reasoning blocks into one collapsed-by-default single-line execution summary capsule (`Executed N steps ...`) above the clean final Markdown answer, with persisted expand/collapse state across live updates, readable tail-preserving file paths, and enriched tool labels.
+
 ## [1.0.13] - 2026-12-15
 
 ### Fixed
