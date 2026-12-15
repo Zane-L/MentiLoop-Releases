@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.9] - 2026-12-15
+
+### Fixed & Added
+- **1-Click Copyable Error Diagnostics (`Copy Error`)**:
+  - Exposed scrubbed HTTP status, upstream error code/message, endpoint, model/profile, and retry status in Desktop/Web error banners, Mobile `/m` error banner, and CLI/TUI `/error copy`.
+- **Bounded Retry Policy & Immediate 4xx Quota/Client Halting**:
+  - Stopped infinite background retries: deterministic HTTP `3xx`/`4xx` errors (`402 Insufficient Balance`, `404 model_not_found`, `400`, `422`, etc.) now stop immediately with clear actionable messages, and genuine transient retries (`5xx`, `429`, `timeout`, `transport`) stop cleanly after a bounded 6-attempt ceiling.
+
 ## [1.0.8] - 2026-12-14
 
 ### Fixed
