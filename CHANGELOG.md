@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.12] - 2026-12-15
+
+### Fixed & Improved
+- **Headless Background Office COM & GUI Automation**:
+  - Updated execution context and agent guidance so Windows Office COM (`PowerPoint Presentations.Add(0)` / `Open(..., 0)` `WithWindow=0`, Word/Excel `Visible=$false` + `DisplayAlerts=0`) and headless browser/document automation run silently in the background without popping up windows or stealing focus.
+- **Silent Child Windows & Cross-Platform Spawn Resolution**:
+  - Attached `STARTF_USESHOWWINDOW` (`SW_HIDE=0`) in Windows silent subprocess spawning and enabled cross-platform `env['PATH']` resolution in `resolve_executable_for_spawn`.
+
 ## [1.0.11] - 2026-12-15
 
 ### Fixed
