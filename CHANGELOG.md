@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.15] - 2026-12-16
+
+### Fixed & Improved
+- **Purified Changes Panel & Intuitive Per-File Undo**:
+  - Excluded `.cache/` and temporary scratch scripts from workspace snapshots, attribution, and the Changes drawer so only real user project files appear — with clickable built-in file preview and direct per-file `Undo` controls replacing the raw `#snapshot_id` Time-Travel table.
+- **Conversation-Grouped Interactive Task Monitor**:
+  - Grouped background sub-agents, persistent terminals, and scheduled tasks by conversation (current conversation pinned first + one-click Switch), kept completed items collapsed under `History`, and made every task card clickable to inspect full reports/logs or stop active tasks directly (plus CLI `/subruns all`).
+
 ## [1.0.14] - 2026-12-15
 
 ### Fixed & Improved
