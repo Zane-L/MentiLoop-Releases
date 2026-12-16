@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.22] - 2026-12-16
+
+### Fixed & Improved
+- **Stream Transport Protocol Fidelity (`mentiloop.brain`)**:
+  - Removed the legacy `force_non_stream` / `empty_stream_hits` retry downgrade inside `OpenAICompatibleProvider.decide()` so requests configured with `stream = true` strictly preserve SSE streaming across every retry attempt instead of mutating to `stream: false` and triggering stream-only gateway rejections or proxy idle timeouts.
+  - Restricted `stream_options` omission (`_omit_stream_options`) exclusively to HTTP `400` compatibility errors while preserving `stream: true` and resetting partial `LiveStreamWriter` buffers (`_reset_partial_stream()`) cleanly on both retryable failures and terminal aborts.
+- **Weak-Network SSE Tool-Call Truncation Guard (`mentiloop.response_protocol`)**:
+  - Updated `parse_sse_stream()` so proxies that emit a synthetic `data: [DONE]` without an upstream `finish_reason` while streaming incomplete tool names or truncated JSON tool-call arguments raise `http.client.IncompleteRead(b'sse_tool_call_truncated')`, ensuring bounded retry recovery on a fresh SSE connection without persisting malformed tool calls into `control.db`.
+- **RFC 8089 Leading-Slash Windows Path Normalization & Mobile File Opening (`mentiloop.file_preview`, `mentiloop.adapters.desktop_api`, `mentiloop.adapters.web_ui_assets`, `mentiloop.adapters.web_console`)**:
+  - Added `normalize_local_file_reference` so URI/Markdown paths like `/C:/Users/...`, `///C:/...`, `vscode://file/...`, MSYS `/c/...`, and WSL `/mnt/c/...` resolve cleanly across built-in preview, Reveal in Explorer, and External App launch (with workspace basename fallback), and wired `window.openFileInBuiltInViewer` into Mobile `/m` to stream `/api/desktop/file-raw` directly instead of hitting 404.
+- **Multi-NIC Discovery Filtering Proxy TUN Adapters & One-Click 4G/5G Public HTTPS Tunnel (`mentiloop.mobile_state`, `mentiloop.public_tunnel`, `mentiloop.adapters.web_console`, `mentiloop.adapters.desktop_ui_html`, `mentiloop.mobile_bridge`, `mentiloop.chat`)**:
+  - Replaced single-socket default-route probing in `detect_lan_ip()` with cross-platform `enumerate_lan_interfaces()` parsing `ipconfig` / `ip addr` / `ifconfig`, automatically excluding Clash/Mihomo/Sing-box TUN & Fake-IP interfaces (`198.18.0.0/15`, `/30`+ point-to-point TUN subnets like `28.0.0.1/30`, Wintun, WSL, Docker, VMware) while ranking real Wi-Fi/Ethernet LAN interfaces as switchable QR tabs.
+  - Added pure-stdlib `PublicTunnelManager` (`mentiloop.public_tunnel`), loopback-only `POST /api/mobile/tunnel`, hardened `_is_strict_loopback` & HTTPS `Secure` cookies when proxied, Desktop QR modal `[Enable 4G/5G Public Access]` live toggle/poller, and TUI `/mobile public` command for zero-config 4G/5G mobile access.
+
 ## [1.0.21] - 2026-12-16
 
 ### Fixed & Improved
