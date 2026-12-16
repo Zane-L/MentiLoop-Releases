@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.18] - 2026-12-16
+
+### Fixed & Improved
+- **Unified Active Main-Conversation Tasks**:
+  - `#paneTasks` ("Active Tasks by Conversation") now displays active main-conversation turns (`kind='main_run'`) alongside background sub-agents, persistent terminals, and scheduled follow-ups — showing live stage, completed step counts, active commands, expandable step logs, and one-click Pause (both foreground and background chats), disappearing immediately once finished or paused.
+- **True Real-Time, Flicker-Free Task Sync & Tab Counter**:
+  - Added SSE-linked debounced refresh + 2s visible-tab live heartbeat, silent background detail refresh, keyed DOM reconciliation that preserves open `<details>` cards without collapsing, and a live `#tabBtnTasks` active count badge (`Tasks · N`).
+- **CLI `/tasks` & `/subruns all` Parity**:
+  - Added `/tasks` in terminal TUI and Web slash menu using the unified task backend, and fixed `/subruns all` across sessions.
+
 ## [1.0.17] - 2026-12-16
 
 ### Fixed & Improved
