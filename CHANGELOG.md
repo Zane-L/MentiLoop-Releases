@@ -5,113 +5,155 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.19] - 2026-12-16
+
+### Added & Improved
+- **Zero-Config Native Web Search & Page Fetch (`mentiloop.web_tools`, `mentiloop.tool_catalog`, `mentiloop.tools`)**:
+  - Added pure-stdlib `web_search` (`Bing RSS` + `Bing HTML` + `DuckDuckGo` cascade, plus optional `~/.config/mentiloop/web.toml` provider overrides and proxy support) and `web_fetch` (clean HTML-to-Markdown boilerplate stripping, JSON pretty-printing, PDF text extraction, and `offset`/`max_chars` paging) as `SHARED_READ` core tools, skipping CAPTCHA/anti-bot challenges cleanly without bypassing controls.
+- **Cross-Platform `browser_run` with Windows Loopback WebSocket CDP & Auto-Discovery (`mentiloop.browser_cdp`, `mentiloop.model_config`)**:
+  - Added stdlib RFC 6455 `_CdpWebSocketClient` (`--remote-debugging-port=0` + `<user_data_dir>/DevToolsActivePort`) on Windows so `browser_run` works natively across Windows, macOS, and Linux while preserving POSIX `--remote-debugging-pipe` on Linux/macOS and keeping unconfigured `test_453` behavior unchanged.
+  - Added `detect_system_browser_executable()` and `ensure_default_browser_config()` invoked during default user config initialization so installed Chrome/Edge/Chromium binaries work out-of-the-box.
+- **Local Date, Time & Timezone in `execution_context` (`mentiloop.chat_lifecycle`)**:
+  - Exposed `current_date`, `current_datetime`, `weekday`, and `timezone` directly in `execution_context` for accurate temporal grounding.
+- **Active Visual Self-Inspection & Open-Set Vision Support (`mentiloop.document_reader`, `mentiloop.attachments`, `mentiloop.background_journal`, `mentiloop.tool_messages`, `mentiloop.model_config`)**:
+  - Enabled `read_file` on `.png`/`.jpg`/`.webp`/`.gif` images to stage content-addressed `AttachmentRef`s and emit batch-end derived `obs:visual:` multimodal observations (also delivering `browser_run` screenshots directly as `image_url` pixels for main sessions and review sub-agents), and generalized `infer_vision_support` to open-set frontier model families (including `gpt-6-*`).
+- **Direct Office/PDF Reading & Regex Code Search (`mentiloop.document_reader`, `mentiloop.readonly_fastpath`, `mentiloop.monorepo_search`)**:
+  - Extended `read_file` with numbered, paged extraction for `.pdf` (pure-stdlib FlateDecode + `ToUnicode` CMap `BT..ET` parser), `.pptx`, `.docx`, and `.xlsx` (plus inline PDF text fallback when `supports_pdf=false`), while preserving `TOOL_NOT_UTF8_TEXT` on unknown binaries, and added optional `regex: bool = False` to `search_files`.
+
 ## [1.0.18] - 2026-12-16
 
 ### Fixed & Improved
-- **Unified Active Main-Conversation Tasks**:
-  - `#paneTasks` ("Active Tasks by Conversation") now displays active main-conversation turns (`kind='main_run'`) alongside background sub-agents, persistent terminals, and scheduled follow-ups — showing live stage, completed step counts, active commands, expandable step logs, and one-click Pause (both foreground and background chats), disappearing immediately once finished or paused.
-- **True Real-Time, Flicker-Free Task Sync & Tab Counter**:
-  - Added SSE-linked debounced refresh + 2s visible-tab live heartbeat, silent background detail refresh, keyed DOM reconciliation that preserves open `<details>` cards without collapsing, and a live `#tabBtnTasks` active count badge (`Tasks · N`).
-- **CLI `/tasks` & `/subruns all` Parity**:
-  - Added `/tasks` in terminal TUI and Web slash menu using the unified task backend, and fixed `/subruns all` across sessions.
+- **Unified Active Main-Conversation Task Tracking (`mentiloop.adapters.desktop_api`, `mentiloop.adapters.desktop_ui_html`)**:
+  - Extended `get_tasks_and_subagents` with `_collect_main_run_active_item` and `_extract_recent_turn_steps` so active main-conversation turns (`kind='main_run'`) appear pinned inside each conversation's task group alongside sub-agents, persistent terminals, and scheduled follow-ups whenever the conversation is actively thinking, executing commands, awaiting approval, or recovering from transient model errors — while excluding idle, paused, and child-subrun-only main sessions.
+  - Extended `get_task_detail` and `perform_task_action` so clicking any active `main_run` card reveals its directive, live stage, completed step count, active/pending command, and recent tool steps, with one-click in-place Pause across both foreground and background conversations.
+- **Zero-Flicker Real-Time Task Sync & Live Tab Badge (`mentiloop.adapters.desktop_ui_html`, `mentiloop.adapters.web_ui_assets`)**:
+  - Upgraded `#paneTasks` with keyed in-place DOM reconciliation (`wbBuildTaskCard`, `wbPatchTaskCard`, `_wbCreateOrPatchTaskGroup`) so expanded `<details>` cards and loaded detail logs remain open and update silently without flickering, paired with SSE-debounced refreshes, a 2-second visible-tab live heartbeat, and a synchronized `#tabBtnTasks` active count badge (`Tasks · N`).
+- **Cross-Platform CLI `/tasks` & `/subruns all` Parity (`mentiloop.chat`, `mentiloop.terminal_ui`)**:
+  - Added `/tasks [all]` across CLI/TUI (`mentiloop/terminal_ui.py`, `mentiloop/chat.py`) and the Web slash menu (`AP_SLASH_COMMANDS`) backed by the shared `DesktopWorkbenchController` task view, and fixed `/subruns all` handling of `list_sessions()` dict payloads.
 
 ## [1.0.17] - 2026-12-16
 
 ### Fixed & Improved
-- **Universal Execution Integrity & Anti-Shortcut Safeguards**:
-  - Rewrote `AGENT_PROMPT` around five high-signal behavioral principles (*Think Before Acting*, *Simple Implementation with Uncompromised Scope*, *Root-Cause Recovery*, *Surgical Changes*, *Goal-Driven Substantive Verification*) to stop agents from silently shrinking requirements after command errors.
-  - Added runtime `turn_integrity` goal anchoring plus a bounded, zero-overhead-when-clean **Post-Failure Delivery Integrity Gate** across Desktop/Web (`Brain`) and CLI (`chat.py`), requiring genuine end-to-end deliverable verification whenever a turn retries after an effectful failure.
-- **Transparent Error Badges & Angle-Bracket / CJK File Link Rendering**:
-  - Collapsed turn execution traces now preserve amber `!` indicators and `N failed` counts when earlier steps errored, and CommonMark `[text](<local filename>)` links now render cleanly as clickable built-in preview chips.
+- **Karpathy-Inspired High-Signal `AGENT_PROMPT` & Anti-Downgrade Rules (`mentiloop.agent_prompt`, `mentiloop.context_checkpoint`)**:
+  - Replaced loose introductory hints with five crisp, domain-agnostic execution principles (*Think Before Acting*, *Simple Implementation, Uncompromised Scope*, *Root-Cause Recovery, Zero Silent Downgrade*, *Surgical Changes & Workspace Hygiene*, *Goal-Driven Substantive Verification*) encouraging `.cache/scripts/` + surgical `edit_file` over brittle one-line shell hacks and forbidding degraded shortcuts after errors.
+  - Added `'hook:'`, `'foreground-hook:'`, and `'control:'` to `_DERIVED_USER_PREFIXES` so runtime control observations are never misidentified as human prompts.
+- **Objective `turn_integrity` Anchor & One-Shot Post-Failure Delivery Integrity Gate (`mentiloop.chat_lifecycle`, `mentiloop.agent_context`, `mentiloop.cognition_domain`, `mentiloop.chat`, `mentiloop.rpc_registry`, `mentiloop.adapters.web_console`)**:
+  - Exposed live `turn_integrity` facts (`active_user_request`, `effectful_failed_steps`, `effectful_succeeded_after_failure`, `payload_shrink_pct`) and enforced a bounded one-shot `evaluate_delivery_integrity_gate` when an agent recovers from an effectful failure and attempts its first `REPLY` (both background `Brain` and foreground CLI `chat.py`), surfacing concrete failure-vs-recovery metrics and folding intercepted `audit-draft:*` responses cleanly into tool traces.
+- **Transparent Execution Failure Count & CommonMark `<...>` / CJK File Links (`mentiloop.adapters.web_ui_assets`)**:
+  - Surfaced failed step counts (`failed N`) and amber `!` badges directly on collapsed execution trace pills whenever `nErr > 0`, and upgraded `apAppendInline` to render CommonMark `[label](<local path>)` and non-ASCII relative file links as interactive built-in preview chips.
 
 ## [1.0.16] - 2026-12-16
 
 ### Fixed & Improved
-- **Active-Only Tasks Monitor & `BLOCKED` Zombie Fix**:
-  - Restricted `#paneTasks` strictly to active tasks (`RUNNING` sub-agents, active terminals, and `PENDING` follow-ups) grouped by conversation, removing finished `BLOCKED` entries with non-cancelable Stop controls and retiring the redundant `History` sub-drawer.
-- **Zero-Clutter Changes Panel Outside Git**:
-  - Automatically excludes historical moved/deleted scratch scripts in non-Git workspaces from Changes and telemetry while preserving tracked file deletions in Git repositories.
-- **Self-Cleaning `.cache/` Lifecycle & 1-Click Tree Cleanup**:
-  - Hides empty `.cache/` folders from the workspace tree, instructs MentiLoop to remove disposable `.cache/` intermediates automatically after deliverable verification, and adds an inline 2-click `Clean` button whenever `.cache` contains files.
-- **Dynamic Activity-Based Watchdogs**:
-  - Sub-agents and running shell commands (`>= 30s`) now automatically extend their watchdogs on every active turn, model retry backoff, active cognition lease, or live stdout/stderr output (up to a 30-minute safety ceiling), while `remote_ssh` default command timeout rises to `300s`.
+- **Active-Only Conversation-Grouped Tasks & Fixed `BLOCKED` Subrun State (`mentiloop.adapters.desktop_api`, `mentiloop.adapters.desktop_ui_html`)**:
+  - Updated `_normalize_task_items` and `get_tasks_and_subagents` so `#paneTasks` displays strictly active tasks (`RUNNING` subruns, live terminals, and `PENDING` follow-ups) grouped by conversation (`is_current` pinned first), eliminating finished `BLOCKED` timeout zombies with broken Stop buttons as well as the redundant `History` sub-drawer and filter toggle.
+- **Purified Changes Panel Outside Git (`mentiloop.adapters.desktop_api`)**:
+  - Updated `_is_git_repo_dir`, `_filter_real_snapshot_points`, and `_filter_real_workspace_changes` so missing historical files in non-Git workspaces (e.g., temporary helper scripts previously moved into `.cache/scripts/`) no longer linger as fake deletions in Changes or telemetry, while real tracked deletions in Git repos remain visible.
+- **Self-Cleaning `.cache/` Lifecycle & 1-Click Cache Clean (`mentiloop.file_preview`, `mentiloop.agent_prompt`, `mentiloop.chat_lifecycle`, `mentiloop.adapters.web_console`, `mentiloop.adapters.desktop_api`, `mentiloop.adapters.desktop_ui_html`)**:
+  - Hid empty `.cache/` folders from `build_workspace_tree`, updated `AGENT_PROMPT` and `execution_context` (`workspace_hygiene`) to clean disposable `.cache/` scratch files immediately after deliverable verification, and added `POST /api/desktop/clean-cache` plus an inline 2-click `Clean` action on non-empty `.cache` rows in the file tree.
+- **Dynamic Activity/Progress Watchdogs (`mentiloop.subruns`, `mentiloop.tool_catalog`, `mentiloop.runner`, `mentiloop.remote_ssh`)**:
+  - Replaced rigid fixed subrun/command deadlines for normal workloads (`>= 30s`) with progress-aware sliding watchdogs (`record_subrun_turn`, `RETRY_MODEL_*` / `WAIT_SCHEDULED` backoff recovery, live `active_brain` grace capped at 1800s, and live stdout/stderr streaming extension via `_slide_command_deadline`), guided models to omit `timeout_seconds` by default on `spawn_subrun`, and raised `remote_ssh.DEFAULT_COMMAND_TIMEOUT` to `300.0s`.
 
 ## [1.0.15] - 2026-12-16
 
 ### Fixed & Improved
-- **Purified Changes Panel & Intuitive Per-File Undo**:
-  - Excluded `.cache/` and temporary scratch scripts from workspace snapshots, attribution, and the Changes drawer so only real user project files appear — with clickable built-in file preview and direct per-file `Undo` controls replacing the raw `#snapshot_id` Time-Travel table.
-- **Conversation-Grouped Interactive Task Monitor**:
-  - Grouped background sub-agents, persistent terminals, and scheduled tasks by conversation (current conversation pinned first + one-click Switch), kept completed items collapsed under `History`, and made every task card clickable to inspect full reports/logs or stop active tasks directly (plus CLI `/subruns all`).
+- **Purified Changes Panel & Streamlined Per-File Undo (`mentiloop._platform`, `mentiloop.time_travel`, `mentiloop.file_attribution`, `mentiloop.adapters.desktop_api`, `mentiloop.adapters.desktop_ui_html`)**:
+  - Excluded internal cache/scratch paths (`.cache/*`, `.mentiloop-chat/*`, `__pycache__/*`, `.pytest_cache/*`, `.mypy_cache/*`, `.ruff_cache/*`) from pre-image snapshots (`_capture_preimage_snapshot_tx`) and file attribution (`_prepare_file_attribution`).
+  - Filtered gone temporary scratch files (newly created and subsequently moved/deleted) out of `get_changes_and_rewind` and `get_telemetry` (`changed_files_count`), leaving only genuine user workspace file changes with clickable built-in preview links and intuitive `Undo` / `Locate` actions.
+  - Removed the raw `#snapshot_id` Time-Travel snapshot dump from `#paneChanges` and gated message-level `Undo Edits` strictly on real user file changes.
+- **Conversation-Grouped Interactive Task Monitor (`mentiloop.adapters.desktop_api`, `mentiloop.adapters.web_console`, `mentiloop.adapters.desktop_ui_html`, `mentiloop.chat`)**:
+  - Upgraded `GET /api/desktop/tasks` to group sub-agents, persistent terminals, and scheduled follow-ups by conversation with the current session pinned first (`Current`), one-click `Switch`, `All Chats` / `Active Only` filter toggle, and completed history tucked inside a collapsed `History (N)` drawer.
+  - Added `GET /api/desktop/task-detail` and `POST /api/desktop/task-action` so clicking any task card reveals full sub-agent goals/outcome reports/transcript tails or live terminal output, with inline Copy, Refresh, and Stop Subagent / Close Terminal / Cancel Task controls; aligned CLI `/subruns all` across sessions.
 
 ## [1.0.14] - 2026-12-15
 
 ### Fixed & Improved
-- **Native Windows Explorer Reveal & `sandbox:` Preview Resolution**:
-  - Fixed the Preview Pane **Open Folder** button silently failing on Windows by using Win32 Shell COM `SHOpenFolderAndSelectItems` (with `ShellExecuteW` `SW_SHOWNORMAL` fallback), exempting `explorer`/`wt` from silent background window suppression, and stripping `sandbox:` file link prefixes.
-- **Clean Workspace Root via `.cache/{scripts,assets,previews,tmp}`**:
-  - Standardized intermediate scripts, crops, slide previews, and temporary scratch data into `.cache/` subdirectories (keeping user deliverables clean at root) and moved `.cache` collapsed to the bottom of the Workspace File Tree with seamless built-in preview resolution.
-- **Collapsed Multi-Step Execution Trace Across Desktop, Web & Mobile `/m`**:
-  - Folded multi-step tool chains, terminal sessions, progress notifications, sub-agent polls, and reasoning blocks into one collapsed-by-default single-line execution summary capsule (`Executed N steps ...`) above the clean final Markdown answer, with persisted expand/collapse state across live updates, readable tail-preserving file paths, and enriched tool labels.
+- **Native Windows File Manager Reveal & `sandbox:` Preview Resolution (`mentiloop._platform`, `mentiloop.adapters.desktop_api`, `mentiloop.file_preview`, `mentiloop.adapters.web_ui_assets`)**:
+  - Replaced `subprocess.Popen(['explorer.exe', ...])` (which `enable_windows_silent_subprocesses()` had unintentionally suppressed with `SW_HIDE=0` and `CREATE_NO_WINDOW`) with native Win32 Shell COM `SHOpenFolderAndSelectItems` (falling back cleanly to `ShellExecuteW(..., '/select,"..."', None, 1)` and `os.startfile`) and exempted `explorer`/`wt` from silent subprocess flags so clicking **Open Folder** in the Built-in Preview Pane reliably opens Explorer highlighting the target file on Windows.
+  - Stripped `sandbox:` URI prefixes in `_strip_line_anchor`, `apAppendInline` links, and backtick file chips.
+- **Categorized `.cache/` Workspace Hygiene (`mentiloop.chat_lifecycle`, `mentiloop.agent_prompt`, `mentiloop.file_preview`, `mentiloop.adapters.desktop_ui_html`)**:
+  - Documented `<workspace>/.cache/{scripts,assets,previews,tmp}` in `execution_context` (`scratch_cache_dir`, `workspace_hygiene`) and `AGENT_PROMPT` so intermediate scripts, crops, slide previews, and temporary files stay off the workspace root.
+  - Updated `build_workspace_tree` and `renderWorkspaceFileTree` to place `.cache` cleanly collapsed and subtly muted at the very bottom of `[Sessions | Files]`, and updated `_search_workspace_by_basename` to search real workspace files first with `.cache/` fallback so clicking cached file chips still opens them in the Built-in Preview Pane.
+- **Turn-Level Collapsed Multi-Step Execution Trace & Enriched Tool Labels (`mentiloop.adapters.web_ui_assets`, `mentiloop.adapters.desktop_ui_html`, `mentiloop.adapters.web_console`)**:
+  - Added `apRenderTurnExecutionTrace` across Desktop (`MentiLoop.exe`), Web (`mentiloop web`), and Mobile PWA (`/m`), automatically folding intermediate multi-step tool calls, terminal interactions, progress updates, sub-agent polls, and `<think>` blocks into one collapsed-by-default single-line summary capsule (`Executed N steps ...` / `Details`) while keeping user expand/collapse toggles persistent across live refreshes and rendering the final Markdown answer cleanly underneath.
+  - Expanded `_TOOL_DISPLAY_META` (`report_progress`, `wait`, `query_subruns`, `read_subrun_history`, `peek_terminal`, `checkpoint_context`, etc.), extracted human-readable progress/wait summaries in `_summarize_tool_args`, coalesced consecutive terminal interactions, and added middle-path shortening (`_shorten_middle_path`) so filenames remain legible.
 
 ## [1.0.13] - 2026-12-15
 
 ### Fixed
-- **Duplicate Optimistic User Bubble & Stuck Thinking Timer**:
-  - Replaced length-based optimistic user eviction (`prevLen`) with `message_id` / `seq > prevMaxSeq` deduplication (`shouldClearOptimisticUser`) across Desktop, Web, and Mobile `/m`, propagated `idempotency_key` and backend `message_id`, and added the IME Enter guard on Mobile `/m`.
+- **Sliding-Window Phantom Duplicate User Bubble & Stuck Thinking Timer (`mentiloop.adapters.web_console`, `mentiloop.adapters.desktop_ui_html`)**:
+  - Replaced naive `lastServerItems.length > curOpt.prevLen` optimistic bubble eviction with identity- and sequence-aware `shouldClearOptimisticUser` across Desktop, Web, and Mobile `/m`, preventing duplicate pending user bubbles and stuck `Thinking...` indicators when incremental fetches or 120-row sliding windows evict older messages.
+  - Attached backend `message_id` (`source_key == 'user:<id>'`) onto settled user items in `_parse_single_message_dict`, forwarded client `idempotency_key` on `POST /api/runs/<run_id>/message`, handled async non-steering control commands (`settledNonMessage`), and added the `e.isComposing || e.keyCode === 229` IME Enter guard to Mobile `#chatInput`.
 
 ## [1.0.12] - 2026-12-15
 
 ### Fixed & Improved
-- **Headless Background Office COM & GUI Automation**:
-  - Updated execution context and agent guidance so Windows Office COM (`PowerPoint Presentations.Add(0)` / `Open(..., 0)` `WithWindow=0`, Word/Excel `Visible=$false` + `DisplayAlerts=0`) and headless browser/document automation run silently in the background without popping up windows or stealing focus.
-- **Silent Child Windows & Cross-Platform Spawn Resolution**:
-  - Attached `STARTF_USESHOWWINDOW` (`SW_HIDE=0`) in Windows silent subprocess spawning and enabled cross-platform `env['PATH']` resolution in `resolve_executable_for_spawn`.
+- **Headless Background Office COM & GUI Automation (`mentiloop.agent_prompt`, `mentiloop.chat_lifecycle`)**:
+  - Updated `AGENT_PROMPT` and `ControlStore.execution_context` (`gui_automation` field) so background document, Office COM, and browser tasks run headlessly without opening visible desktop windows or stealing user focus unless explicitly requested (e.g., Windows PowerPoint COM `Presentations.Add(0)` / `Presentations.Open(..., 0)` with `WithWindow=0`, and Word/Excel COM `Visible=$false` + `DisplayAlerts=0`).
+- **Windows Silent Subprocess Flags & Cross-OS `PATH` Spawn Resolution (`mentiloop._platform`)**:
+  - Updated `enable_windows_silent_subprocesses` to attach a hidden `STARTUPINFO` (`STARTF_USESHOWWINDOW` + `SW_HIDE=0`) alongside `CREATE_NO_WINDOW` when callers omit explicit console/window flags.
+  - Updated `resolve_executable_for_spawn` to resolve executables against custom `env['PATH']` across Windows, Linux, and macOS while retaining unknown-command passthrough.
 
 ## [1.0.11] - 2026-12-15
 
 ### Fixed
-- **Sub-Agent Report Alignment & Windows Archive `O_BINARY` Fix**:
-  - Rendered delegated `subrun-report:*` observations cleanly as collapsible `Sub-agent Report` assistant tool cards across Desktop, Web, Mobile `/m`, and CLI instead of leaking raw JSON as fake user bubbles.
-  - Fixed a Windows text-mode `os.open` bug (`ARCHIVE_CORRUPT_OR_MISSING` on compressed `.apz` packs containing `0x1A`) that could silently stall `TOOL_BATCH` execution after context checkpointing, and eliminated orphaned `.live_streams` `.tmp` files.
+- **Eliminated Synthetic Sub-Agent / Internal Observation User Bubble Leakage (`mentiloop.adapters.web_console`, `mentiloop.terminal_ui`, `mentiloop.time_travel`)**:
+  - Updated `_parse_single_message_dict`, `_summarize_messages_list`, and `_extract_conversation_items` so `subrun-report:*` / `'Sub-executor report (...)'` renders cleanly as a structured assistant `subrun_report` tool card (`🤖 Sub-agent Report`) instead of masquerading as a fake human user message bubble underneath the assistant reply.
+  - Filtered synthetic `role='user'` records by both `source_key` prefix (`followup:`, `hook:`, `foreground-observation:`, `obs:`, `compaction:`, `recovery:`, `control:`, `autonomy:`, `subrun-brief:`) and message content prefixes, and aligned `TerminalUI.redraw` and `ControlStore.regenerate_turn_in_place` (`_is_real_user`).
+- **Fixed Windows Cold-Archive `O_BINARY` Corruption / `TOOL_BATCH` Freeze & Live Stream `.tmp` Leak (`mentiloop.storage_lifecycle`, `mentiloop.control_server`, `mentiloop.live_stream`)**:
+  - Added `getattr(os, 'O_BINARY', 0)` to `_read_chunk_exact` and binary `os.open` call sites (`monorepo_search`, `memory_anchors`, `attachments`, `control_server`, `brain_worker`, `live_stream`, `web_console`) so reading compressed `.apz` archive packs containing `0x1A` (`Ctrl-Z`) or `\r\n` bytes no longer raises `ARCHIVE_CORRUPT_OR_MISSING` on Windows.
+  - Guarded `ControlProtocol` `op == 'submit'` so genuine `commit_cognition` `ValueError` rejections settle active tickets once (`BLOCKED_MODEL_invalid_decision`) instead of looping indefinitely.
+  - Added immediate `.tmp` cleanup on failed `os.replace` plus stale `.*.tmp` pruning in `LiveStreamWriter`.
 
 ## [1.0.10] - 2026-12-15
 
 ### Fixed
-- **Paused vs. Thinking vs. Unresponsive Stop Button Fix Across Desktop, Web, Mobile & CLI**:
-  - Clicking Stop (`■`) now pauses immediately with zero redundant `PAUSED` event spam, clears active `Thinking...` timers and live streams cleanly, restores the composer Send button, and turns the top status badge into a clickable `Paused · Click to resume` control.
+- **Paused vs. Thinking vs. Stop Button State Consistency (`mentiloop.adapters.event_bridge`, `mentiloop.chat`, `mentiloop.desktop_app`, `mentiloop.adapters.desktop_api`, `mentiloop.adapters.desktop_ui_html`, `mentiloop.adapters.web_console`)**:
+  - Made `EventBridge._set_paused_safe` and CLI `/pause` / `/resume` idempotent so repeated stop/pause clicks never emit duplicate `PAUSED` events or advance run version unnecessarily.
+  - Gated `isBusyRun`, sidebar busy dots, background completion tracking, Desktop `#primarySendStopBtn`, Mobile `/m` `#sendBtn`, and `desktop_app._has_busy_agent_run` strictly on `ACTIVE` run status (`!isPaused`), preventing `PAUSED` sessions with stale `RETRY_MODEL_*` reasons from showing perpetual `Thinking...` indicators or keeping the Stop button locked.
+  - Added immediate optimistic pause transitions on Stop click, SSE `PAUSED`/`BLOCKED_*` stream clearing, one-click badge resume (`onRunStatusBadgeClick` / `onMobStatusBadgeClick`), auto-resume before Retry/Send, and expanded `_detect_unresolved_model_error` scan depth (`limit=80`) with `Paused by user` diagnostics.
 
 ## [1.0.9] - 2026-12-15
 
 ### Fixed & Added
-- **1-Click Copyable Error Diagnostics (`Copy Error`)**:
-  - Exposed scrubbed HTTP status, upstream error code/message, endpoint, model/profile, and retry status in Desktop/Web error banners, Mobile `/m` error banner, and CLI/TUI `/error copy`.
-- **Bounded Retry Policy & Immediate 4xx Quota/Client Halting**:
-  - Stopped infinite background retries: deterministic HTTP `3xx`/`4xx` errors (`402 Insufficient Balance`, `404 model_not_found`, `400`, `422`, etc.) now stop immediately with clear actionable messages, and genuine transient retries (`5xx`, `429`, `timeout`, `transport`) stop cleanly after a bounded 6-attempt ceiling.
+- **1-Click Copyable Error Diagnostics Across All Surfaces (`mentiloop.errors`, `mentiloop.brain`, `mentiloop.runtime_view`, `mentiloop.chat`, `mentiloop.adapters.desktop_api`, `mentiloop.adapters.desktop_ui_html`, `mentiloop.adapters.web_console`)**:
+  - Safely extracted HTTP status code, standard RFC reason phrase, scrubbed endpoint/model identity, and sanitized upstream JSON error metadata (`upstream_code`, `upstream_type`, `upstream_message`) into `ProviderError.diagnostic` and persisted event payloads without leaking API keys or unparsed response secrets.
+  - Added a `Copy Error` button plus technical detail strip directly inside the Desktop/Web `#errorHealCard` and Mobile `/m` `#mobErrorBanner`, and added `/error` & `/error copy` CLI/TUI commands via `format_diagnostic_report`.
+- **Bounded Non-Infinite Retry Policy & Immediate 4xx Client/Quota Halting (`mentiloop.errors`, `mentiloop.supervision_state`, `mentiloop.brain_worker`, `mentiloop.chat`)**:
+  - Added `is_non_retryable_http_detail` and `is_retryable_provider_failure` so deterministic HTTP `3xx`/`4xx` errors (`402 Insufficient Balance`, `404 model_not_found`, `400`, `413`, `422`, `307`, etc.) halt immediately on `BLOCKED_MODEL_http` with zero background retry loops and clear UI explanations.
+  - Capped transient cross-turn retries at `_MAX_TRANSIENT_RETRY_STREAK = 6` (configurable via `MENTILOOP_MAX_AUTO_RETRIES`) and `auto_recover:*` recovery turns at `_MAX_AUTO_RECOVER_STREAK = 4`, escalating cleanly to `BLOCKED_MODEL_*` (`max_retries_exhausted=True`) so persistent tasks never retry forever.
 
 ## [1.0.8] - 2026-12-14
 
 ### Fixed
-- **Desktop & Web Startup Auto-Rearm Parity**:
-  - Exposed automatic recovery wakeup and turn-recovery diagnostics directly through the Desktop & Web control daemon RPC boundary so previously size-blocked runs auto-resume immediately on app launch.
+- **ManagedControl RPC Exposure for Startup Auto-Rearm & Recovery Facts (`mentiloop.rpc_registry`)**:
+  - Added `auto_rearm_recoverable_blocked_runs` and `last_cognition_recovery` to `CONTROL_RPC_METHODS` so `ManagedControl` RPC clients used by `MentiLoop.exe`, `mentiloop desktop`, `mentiloop web`, and terminal CLI expose full automatic wakeup and recovery telemetry cleanly on startup.
 
 ## [1.0.7] - 2026-12-14
 
 ### Fixed & Improved
-- **SSE Framing vs. Assembled Payload Size Accounting**:
-  - Measured actual assembled assistant content, reasoning, and tool-call payload bytes instead of raw SSE JSON envelope bytes, eliminating false `response_too_large` aborts on long code generation turns while keeping an anti-DoS wire guard.
-- **True Persistent Autonomous Self-Healing & KV-Cache-Safe Recovery Guidance**:
-  - Added immediate in-request `stream=False` failover on corrupted SSE frames plus bounded cross-turn automatic recovery (`RETRY_MODEL_http`) for `response_too_large`, `invalid_response`, and malformed tool calls across Windows Desktop, CLI/TUI, and Web Workbench, injecting ephemeral `last_cognition_recovery` chunking facts without busting the prompt KV cache, and auto-waking stalled `BLOCKED_MODEL_response_too_large` runs on startup.
-- **Cohesive Multi-Step Assistant Turn Grouping & Clean Copy UX**:
-  - Merged consecutive assistant tool steps within a single user turn into one unified assistant turn block with a single bottom action bar, suppressed UI chrome (`✦` / `Copy` / `Regenerate` / `Branch` / `Rewind`) from text selection, updated incremental `after_seq` polling in-place, and upgraded the error banner to display live background auto-recovery progress.
+- **SSE Framing vs. Assembled Payload Size Accounting (`mentiloop.response_protocol`)**:
+  - Updated `parse_sse_stream` (`_merge_sse_event`) to measure `assembled_bytes` (actual UTF-8 byte length of streamed `content`, `refusal`, `reasoning_content`, and `tool_calls` fields) against `max_bytes` instead of counting discarded SSE JSON framing wrappers, eliminating false `response_too_large` mid-stream aborts on long code/script outputs while retaining an anti-DoS wire guard (`max_wire_bytes`).
+- **True Persistent Autonomous Self-Healing & KV-Cache-Safe Turn Recovery (`mentiloop.errors`, `mentiloop.brain`, `mentiloop.supervision_state`, `mentiloop.agent_context`, `mentiloop.brain_worker`, `mentiloop.chat`, `mentiloop.adapters.web_console`, `mentiloop.adapters.desktop_api`)**:
+  - Added immediate in-request `force_non_stream=True` failover for mid-stream `invalid_response` (`invalid_response_json`, `invalid_response_envelope`, `invalid_choices`, `missing_tool_call`, `invalid_utf8`) alongside expanded retryable HTTP status handling (`408`, `409`, `425`, `499`, `500..599`).
+  - Added `classify_persistent_provider_error` and bounded cross-turn autonomous self-healing (`_MAX_AUTO_RECOVER_STREAK = 8`) across background workers and CLI/TUI so `response_too_large`, `invalid_response`, and native-mode `invalid_decision` failures schedule automatic `RETRY_MODEL_http` wakeups instead of halting on `BLOCKED_MODEL_*`.
+  - Injected compact objective `last_cognition_recovery` guidance into the ephemeral tail `facts` envelope on recovery turns (zero mutation to cached `model_messages` KV-cache prefix) so the model splits oversized file writes into smaller modular steps, and auto-rearmed stalled `BLOCKED_MODEL_response_too_large` runs on Web/Desktop server startup.
+- **Cohesive Multi-Step Assistant Turn Grouping & Live Tool Updates (`mentiloop.adapters.desktop_ui_html`, `mentiloop.adapters.web_console`, `mentiloop.adapters.web_ui_assets`)**:
+  - Grouped consecutive tool/reasoning/prose assistant steps within the same user turn into a single `.turn-ai` visual block with one top spark marker and one bottom action bar (`Copy` / `Regenerate` / `Branch` / `Rewind Files`), added `user-select: none` on UI action chrome for clean text selection, fixed incremental `/api/mobile/context?after_seq=...` updates to refresh tool statuses in-place (`incBySeq`), and rendered live auto-recovery attempt/countdown status in `renderErrorHealCard`.
 
 ## [1.0.6] - 2026-12-14
 
 ### Fixed & Improved
-- **Cross-Platform Subprocess Output Decoding, Non-ASCII `.ps1` BOM & >64KB SSE UTF-8 Safety**:
-  - Upgraded hybrid UTF-8 / UTF-16 / GB18030 subprocess decoding (`decode_command_bytes` + streaming tail assembly), added `PYTHONIOENCODING=utf-8` / `PYTHONUTF8=1` defaults for child commands and Windows PTY sessions, wrote UTF-8 BOM selectively for non-ASCII Windows PowerShell scripts (`.ps1`/`.psm1`/`.psd1`), and reassembled >64 KB single SSE lines prior to UTF-8 decoding.
-- **Full Multi-API & Custom-API Visual Manager + REST/CLI CRUD**:
-  - Redesigned the `Models & APIs` manager with a Configured APIs list (`Use`, `Test`, `Edit`, `Clone`, `Delete`), non-destructive `+ Add Custom API` & provider templates (`OpenAI`, `DeepSeek`, `Qwen`, `SiliconFlow`, `OpenRouter`, `Gemini`, `vLLM / SGLang`, `Ollama`), fetched `/models` picker chips, API key visibility toggle, custom context window size, dedicated `/api/desktop/models/*` REST endpoints with key-domain isolation, and CLI `/config list|add|set|use|remove`.
+- **Cross-Platform Subprocess Output Decoding, Non-ASCII `.ps1` BOM & >64KB SSE UTF-8 Safety (`mentiloop._platform`, `mentiloop.result_pages`, `mentiloop.runner`, `mentiloop.interactive_terminal`, `mentiloop.tools`, `mentiloop.readonly_fastpath`, `mentiloop.hooks`, `mentiloop.remote_ssh`, `mentiloop.browser_cdp`, `mentiloop.response_protocol`)**:
+  - Upgraded `decode_command_bytes` to detect UTF-8/UTF-16 BOMs, BOM-less Windows UTF-16LE, pure ANSI/GB18030 lines without triggering false 2-byte UTF-8 sequences (such as GBK `0xCE 0xBB` turning into Greek `λ`), and hybrid mixed UTF-8 + GB18030 lines, plus `split_incomplete_multibyte_tail` for streaming Windows PTY chunks (`interactive_terminal._serve_windows`).
+  - Routed `result_pages.populate_bounded_streams` / `decode_utf8_window`, `hooks`, `remote_ssh`, `browser_cdp`, and `readonly_fastpath._format_read_line` through `decode_command_bytes`.
+  - Automatically injected `PYTHONIOENCODING=utf-8` and `PYTHONUTF8=1` into child subprocess environments in `runner.py` and `interactive_terminal.py`, and wrote UTF-8 BOM selectively when persisting non-ASCII Windows PowerShell scripts (`.ps1`/`.psm1`/`.psd1`) so `powershell.exe` 5.1 executes UTF-8 Chinese scripts cleanly without breaking pure-ASCII `.ps1` files.
+  - Reassembled >64 KB single SSE lines inside `parse_sse_stream` prior to UTF-8 decoding to eliminate multi-byte codepoint boundary splits.
+- **Full Multi-API & Custom-API Visual Manager + REST/CLI CRUD (`mentiloop.model_router`, `mentiloop.model_config`, `mentiloop.adapters.desktop_api`, `mentiloop.adapters.web_console`, `mentiloop.adapters.desktop_ui_html`, `mentiloop.chat`)**:
+  - Added open `label` and `provider_type` profile metadata and unified profile CRUD helpers (`list_model_profiles_detail`, `upsert_model_profile`, `activate_model_profile`, `delete_model_profile`).
+  - Added dedicated loopback REST endpoints: `GET /api/desktop/models`, `POST /api/desktop/models/save`, `POST /api/desktop/models/activate`, and `POST /api/desktop/models/delete`, with same-host-only clone key inheritance and domain-mismatch protection inside `test_model_connection`.
+  - Redesigned the `Models & APIs` workbench into a clear Configured APIs list (`Use`, `Test`, `Edit`, `Clone`, `Delete`), non-destructive `+ New API` template strip (including `+ Custom API`, `SiliconFlow`, `vLLM / SGLang`, `OpenAI`, `DeepSeek`, `Qwen`, `OpenRouter`, `Gemini`, `Ollama`), fetched `/models` dropdown + quick chips, password show/hide toggle, and custom context window size input.
+  - Upgraded Terminal TUI `/config` with `/config list`, `/config add <name> <base_url> <model> [api_key]`, `/config set`, `/config use <name>`, and `/config remove <name>` while preserving all existing `/config` shortcuts.
 
 ## [1.0.5] - 2026-12-14
 
