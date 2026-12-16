@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.20] - 2026-12-16
+
+### Fixed & Improved
+- **Open-Set Tool Schema Normalization & System-Wide De-Whitelisting (`mentiloop.tool_catalog`, `mentiloop.readonly_fastpath`, `mentiloop.brain`, `mentiloop.response_protocol`, `mentiloop.model_router`, `mentiloop.browser_cdp`, `mentiloop.config`, `mentiloop.attachments`, `mentiloop.adapters.desktop_api`, `mentiloop.file_preview`)**:
+  - Replaced closed schema and fast-path parameter whitelists with open-set optional-parameter normalization (`normalize_schema_arguments`, `opt_text`, `_clean_optional_fastpath_args`), treating empty sentinels (`0`, `""`, `None`, `[]`) as omitted, resolving strict-gateway parameter collisions (e.g. `read_file` `tail_lines=1` alongside `offset`/`limit` or `action_output` `tail_bytes=1`), lifting the `tail_lines <= 2000` ceiling, allowing Unicode labels in `start_arena`/`propose_skill`, making `edit_file`/`multi_edit_file` idempotent when `old == new`, and keeping all 64 compact tool schemas under `34 KB`.
+  - Generalized `brain.py` (`reasoning_effort`), `response_protocol.py` (open `finish_reason` fallback + `len(choices) >= 1`), `model_router.py` (open TOML keys & open-set role fallback with `default_profile`), `browser_cdp.py`, and `config.py` (open TOML keys & Windows-safe `getattr(os, 'O_NONBLOCK', 0)`).
+  - Expanded attachment & explorer ingestion (`attachments.py`, `desktop_api.py`, `file_preview.py`) to accept Office OOXML documents (`.pptx`, `.docx`, `.xlsx`) and UTF-8 text/code files via filename-aware MIME detection, and replaced closed dotfile whitelists with internal-cache exclusions.
+- **Windows Pure-GBK vs. Hybrid UTF-8+GBK Subprocess Decoding Guard (`mentiloop._platform`)**:
+  - Tightened `_try_decode_hybrid_line` inside `decode_command_bytes` to require strict fallback-encoding boundary validity on non-UTF-8 spans and at least two consecutive UTF-8 CJK characters (`len >= 6`) whenever an entire line already decodes cleanly as GB18030/GBK, eliminating false mojibake splits on pure GBK Windows subprocess output while preserving true hybrid UTF-8+GBK line decoding.
+- **Multi-Round Objective Delivery Integrity State Machine & Anti-Surrender Prompt Contract (`mentiloop.chat_lifecycle`, `mentiloop.agent_prompt`)**:
+  - Replaced one-shot failure tracking with objective per-segment failure telemetry in `turn_integrity_snapshot` and bounded multi-round delivery audits (`MAX_DELIVERY_AUDITS_PER_TURN = 3`) in `evaluate_delivery_integrity_gate` covering both unrecovered trailing failures (`unrecovered_failure_surrender_audit`) and post-failure recoveries (`post_failure_recovery_audit`), while tightening `agent_prompt.py` Principles 3 & 5 against premature apology/surrender on fixable local failures and encouraging direct `read_file` verification of Office/PDF/image deliverables.
+- **Antigravity-Style Interleaved Milestone Timeline & Zero-Scroll-Jump Keyed DOM Reconciliation (`mentiloop.adapters.web_ui_assets`, `mentiloop.adapters.desktop_ui_html`, `mentiloop.adapters.web_console`, `mentiloop.terminal_ui`)**:
+  - Surfaced intermediate assistant prose, `report_progress` status notes, `start_task`/`update_plan`/`update_step` checklists, and deliverable `.ap-file-chip` pills directly on the main timeline interleaved with per-phase collapsible `.ap-exec-fold` capsules, keeping error tool rows collapsed by default with humanized command goal previews, removing the `.ap-exec-fold-body` nested scroll trap, upgrading `#chatTimeline` and `#chatStream` to keyed in-place DOM reconciliation with sticky-bottom scroll preservation, and bounding CLI `tool_event` single-line previews.
+
 ## [1.0.19] - 2026-12-16
 
 ### Added & Improved

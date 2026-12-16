@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+title: MentiLoop
+message: "If you use MentiLoop in research or production systems, please cite it using this metadata."
+type: software
+authors:
+  - name: "MentiLoop Authors"
+version: 1.0.20
+date-released: "2026-12-16"
+license: Apache-2.0
+repository-code: "https://github.com/Zane-L/MentiLoop-Releases"
+url: "https://github.com/Zane-L/MentiLoop-Releases"
+keywords:
+  - autonomous-agent
+  - coding-agent
+  - kv-cache
+  - sqlite
+  - context-compaction
