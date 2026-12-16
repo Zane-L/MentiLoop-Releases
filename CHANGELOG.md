@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.17] - 2026-12-16
+
+### Fixed & Improved
+- **Universal Execution Integrity & Anti-Shortcut Safeguards**:
+  - Rewrote `AGENT_PROMPT` around five high-signal behavioral principles (*Think Before Acting*, *Simple Implementation with Uncompromised Scope*, *Root-Cause Recovery*, *Surgical Changes*, *Goal-Driven Substantive Verification*) to stop agents from silently shrinking requirements after command errors.
+  - Added runtime `turn_integrity` goal anchoring plus a bounded, zero-overhead-when-clean **Post-Failure Delivery Integrity Gate** across Desktop/Web (`Brain`) and CLI (`chat.py`), requiring genuine end-to-end deliverable verification whenever a turn retries after an effectful failure.
+- **Transparent Error Badges & Angle-Bracket / CJK File Link Rendering**:
+  - Collapsed turn execution traces now preserve amber `!` indicators and `N failed` counts when earlier steps errored, and CommonMark `[text](<local filename>)` links now render cleanly as clickable built-in preview chips.
+
 ## [1.0.16] - 2026-12-16
 
 ### Fixed & Improved
