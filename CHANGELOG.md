@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.23] - 2026-12-16
+
+### Fixed & Improved
+- **Persistent User-Intent Collapsible Folds & Inner Scroll Preservation (`mentiloop.adapters.web_ui_assets`, `mentiloop.adapters.desktop_ui_html`, `mentiloop.adapters.web_console`)**:
+  - Unified `apBindPersistentDetails`, `apUpdateStreamingMarkdown`, `apSnapshotInnerScroll` / `apRestoreInnerScroll`, and content-anchored keys (`call_id` / session-stable `foldKey`) across all 4 collapsible UI widgets (`.ap-exec-fold`, `.ap-tool-group`, `.ap-tool-card`, `.ap-think-block`), preserving manual expand/collapse state across SSE streaming, read-group formation (`1 -> 2+` items), active phase splits, and turn refreshes without resetting inner scroll positions.
+- **Mobile `/m` Zero-Rescan Device Re-entry, Bilingual UI & Auto-Resume LAN Relay (`mentiloop.adapters.web_console`, `mentiloop.desktop_app`)**:
+  - Added revocable 30-day device re-entry keys (`mobile_devices.json`, `GET /api/mobile/reentry`, `GET /m?k=...`, and dynamic `GET /manifest.webmanifest?k=...`), eliminating `401` failures on WeChat -> System Browser handoff and iOS Home Screen WebApp containers, localized Mobile `/m` into bilingual ZH/EN, and auto-started LAN relay port `18765` on desktop startup when active paired mobile devices exist.
+
 ## [1.0.22] - 2026-12-16
 
 ### Fixed & Improved
