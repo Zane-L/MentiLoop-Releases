@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.16] - 2026-12-16
+
+### Fixed & Improved
+- **Active-Only Tasks Monitor & `BLOCKED` Zombie Fix**:
+  - Restricted `#paneTasks` strictly to active tasks (`RUNNING` sub-agents, active terminals, and `PENDING` follow-ups) grouped by conversation, removing finished `BLOCKED` entries with non-cancelable Stop controls and retiring the redundant `History` sub-drawer.
+- **Zero-Clutter Changes Panel Outside Git**:
+  - Automatically excludes historical moved/deleted scratch scripts in non-Git workspaces from Changes and telemetry while preserving tracked file deletions in Git repositories.
+- **Self-Cleaning `.cache/` Lifecycle & 1-Click Tree Cleanup**:
+  - Hides empty `.cache/` folders from the workspace tree, instructs MentiLoop to remove disposable `.cache/` intermediates automatically after deliverable verification, and adds an inline 2-click `Clean` button whenever `.cache` contains files.
+- **Dynamic Activity-Based Watchdogs**:
+  - Sub-agents and running shell commands (`>= 30s`) now automatically extend their watchdogs on every active turn, model retry backoff, active cognition lease, or live stdout/stderr output (up to a 30-minute safety ceiling), while `remote_ssh` default command timeout rises to `300s`.
+
 ## [1.0.15] - 2026-12-16
 
 ### Fixed & Improved
