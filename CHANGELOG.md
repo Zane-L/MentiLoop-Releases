@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.21] - 2026-12-16
+
+### Fixed & Improved
+- **Standard Keyed DOM Reconciler & Chronological Typed Content Blocks (`mentiloop.adapters.web_ui_assets`, `mentiloop.adapters.desktop_ui_html`, `mentiloop.adapters.web_console`)**:
+  - Replaced manual per-key DOM patching with a shared textbook `apReconcileKeyedChildren` list reconciler across Desktop, Web Workbench, and Mobile `/m` (guaranteeing 1:1 DOM bijection, in-place `replaceChild` on updated signatures, duplicate/trailing node cleanup, and preserved open-fold and scroll state), completely eliminating duplicate user/assistant turn cloning during live refreshes.
+  - Standardized `apRenderTurnExecutionTrace` on strictly chronological typed blocks (`Plan Steps`, 1-line `Thinking`, `Text`, `Progress` Live Focus, and grouped `Tool Group` capsules) without ad-hoc path-guessing hacks, deferred finished-turn `.hover-actions` bars until `!turnLive`, mounted active SSE streaming tails and `.thinking-row` inside `.turn-ai.is-live > .ai-body`, anchored incremental `afterSeq` polling on the last committed human turn, defined `apMakeCopyAction` for Mobile `/m`, and prioritized natural-language command goals in 1-line summaries.
+- **Separated UI & LLM Projections (`mentiloop.background_journal`, `mentiloop.rpc_registry`, `mentiloop.adapters.web_console`)**:
+  - Added `tail_ui_message_records` (and registered it in `CONTROL_RPC_METHODS`) so UI polling surfaces in-flight `ACTIVE` tool batches immediately as `status='running'` without altering strict closed-pair `tail_closed_message_records` LLM wire projections; raised conversation extraction windows (`400` default, `600` desktop fetch, `1500` server max) with orphan-fragment trimming and filtered strict-schema zero sentinels from expanded non-argv tool previews.
+- **Vendor-Neutral Standard Document Libraries & ISO/IEC 29500 OOXML Audit (`mentiloop.chat_lifecycle`, `mentiloop.agent_prompt`, `mentiloop.document_reader`, `pyproject.toml`, `packaging/windows/build_windows_installer.ps1`)**:
+  - Removed vendor-specific office COM recipes from `AGENT_PROMPT` and `execution_context`, exposed `python_executable` cleanly across platforms, added `[project.optional-dependencies].office` (`python-pptx`, `python-docx`, `openpyxl`, `pillow`) bundled directly into the Windows standalone installer runtime, and added non-throwing ISO/IEC 29500 OOXML package integrity audits (`OOXML_PACKAGE_WARNING`) to `document_reader.extract_document_text`.
+
 ## [1.0.20] - 2026-12-16
 
 ### Fixed & Improved
