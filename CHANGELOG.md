@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.25] - 2026-12-17
+
+### Fixed & Improved
+- **Tiered Mid-Run Message Delivery (`queue` vs `steer`) Across Desktop, Web, Mobile `/m`, and CLI (`mentiloop.migrations.v58`, `mentiloop.message_queue`, `mentiloop.cognition_domain`, `mentiloop.background_journal`, `mentiloop.control`, `mentiloop.adapters.desktop_ui_html`, `mentiloop.adapters.web_console`, `mentiloop.chat`)**:
+  - Upgraded `control.db` to Schema v58 adding `delivery_mode` (`queue` vs `steer`) to `user_messages`. Sending a message while the agent is actively executing now defaults to **Queue (`queue`)**, holding follow-ups FIFO until the active turn completes without preempting ongoing steps.
+  - Added explicit **Live Steer (`steer`)** controls (`Steer Now` / `Alt+Enter` on Desktop & Web, `Steer` on Mobile `/m`, `/queue` & `/steer` in CLI) plus a queued-messages bar above the composer with 1-click promote and cancel actions.
+- **Non-Destructive Partial Assistant Output Preservation on Steer Preemption (`mentiloop.live_stream`, `mentiloop.control_server`, `mentiloop.brain_worker`, `mentiloop.cognition_domain`)**:
+  - Preserved already-streamed partial assistant prose into `model_messages` (`record_partial_assistant_output`) before releasing live stream state whenever a mid-run live steer interrupts generation.
+- **Mainland China-First Web Search Cascading (`mentiloop.web_tools`, `mentiloop.tool_catalog`, `mentiloop.tools`, `mentiloop.agent_prompt`)**:
+  - Defaulted `web_search` to `region="cn"` with `cn.bing.com` (`zh-CN`), Baidu HTML, and 360 Search HTML cascading and domestic source prioritization while retaining optional `region="global"` and `web.toml` overrides.
+
 ## [1.0.24] - 2026-12-17
 
 ### Fixed & Improved
