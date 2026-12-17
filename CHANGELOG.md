@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.24] - 2026-12-17
+
+### Fixed & Improved
+- **Multi-Provider 4G/5G Public Tunnel Failover & Permanent Named Tunnel Support (`mentiloop.public_tunnel`, `mentiloop.mobile_state`, `mentiloop.adapters.desktop_api`, `mentiloop.adapters.web_console`, `mentiloop.adapters.desktop_ui_html`, `mentiloop.mobile_bridge`, `mentiloop.chat`)**:
+  - Upgraded `PublicTunnelManager` into an open-set cascading provider controller (`cloudflare_quick`, OS-native `localhost.run` SSH reverse HTTPS with CloudEvents JSON parsing + live domain rotation tracking, `cloudflare_named` permanent token tunnels, and `custom_cmd` `{port}` commands) with automatic 300s rate-limit cooldown failover when Cloudflare `api.trycloudflare.com` returns HTTP `429` or EOF.
+  - Added provider switching (`POST /api/mobile/tunnel` with `provider` & `force_restart`), accurate `is_ephemeral` tracking in `GET /api/mobile/reentry`, Desktop QR modal `[Switch Provider]` & `[Fixed Tunnel Settings]` controls, redacted Settings Center fields for `tunnel_provider` / `cloudflare_tunnel_token` / `custom_tunnel_command`, and TUI `/mobile public [ssh|cloudflare|auto]`.
+
 ## [1.0.23] - 2026-12-16
 
 ### Fixed & Improved
