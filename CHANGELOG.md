@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.27] - 2026-12-17
+
+### Fixed & Improved
+- **OS-Level Desktop Single-Instance Startup Lock (`mentiloop.desktop_app`)**:
+  - Added an OS-backed exclusive startup lock (`desktop_gui.lock`) before launching background services so repeated launches during cold start wait and focus the primary window instead of opening duplicate desktop instances.
+- **Non-Blocking Background Command Execution & Step-Boundary Natural Interaction (Schema v59)**:
+  - Long-running `run_command` processes can now hand off gracefully to `detached_actions` (`RUNNING_IN_BACKGROUND`) when `wait_seconds` elapses or a mid-run user message (`delivery_mode='step'`) arrives, allowing live progress Q&A in the same conversation window without interrupting background execution and waking the agent automatically when the command completes.
+
 ## [1.0.26] - 2026-12-17
 
 ### Fixed & Improved
