@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.26] - 2026-12-17
+
+### Fixed & Improved
+- **Sleek Docked Queued-Messages Tray & Icon-Only Steer Controls (`mentiloop.adapters.desktop_ui_html`, `mentiloop.adapters.web_console`)**:
+  - Aligned the queued-messages tray cleanly with the top edge of the composer card as a compact, centered single-row docked drawer without a verbose header.
+  - Replaced verbose text buttons on queued rows and inline steer controls with minimalist SVG icon buttons (clock/index lead, lightning steer-now icon, close-`x` cancel icon) and hover tooltips across Desktop, Web, and Mobile `/m`.
+
 ## [1.0.25] - 2026-12-17
 
 ### Fixed & Improved
