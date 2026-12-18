@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.30] - 2026-12-18
+
+### Fixed & Improved
+- **Mobile `/m` Sync Fix & 4G Weak-Network Hardening (`mentiloop.adapters.web_console`, `mentiloop.public_tunnel`)**:
+  - Fixed `renderChat(items, forceScroll = false)` parameter omission that caused Mobile `/m` to throw on sync and lock `#statusBadge` on `Reconnecting`.
+  - Added `mobEs.onerror` automatic SSE reconnect, `12s` `AbortController` timeouts, separated HTTP status diagnostics (`Tunnel Offline` / `Auth Expired` / `Reconnecting`), adaptive `3s`/`12s` fallback polling, `X-Accel-Buffering: no`, faster SSH keepalives, and supervised `PublicTunnelManager` auto-reconnect after mid-session drops.
+
 ## [1.0.29] - 2026-12-18
 
 ### Fixed & Improved
