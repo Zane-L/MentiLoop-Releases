@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.29] - 2026-12-18
+
+### Fixed & Improved
+- **Streamed Output Preservation & Refined Delivery Self-Audit (`mentiloop.chat_lifecycle`, `mentiloop.adapters.web_console`, `mentiloop.chat`)**:
+  - Preserved streamed assistant prose on `audit-draft:*` turns across Desktop/Web/Mobile/CLI instead of clearing it during `Delivery Self-Audit`, and gated `post_failure_recovery_audit` on actual file modifications, write-tool usage, or significant payload shrink (`> 25%`) rather than benign read-only fallbacks.
+- **Sticky Auto-Follow Scroll During Live Streaming (`mentiloop.adapters.desktop_ui_html`, `mentiloop.adapters.web_console`)**:
+  - Replaced brittle bottom pixel thresholds with an explicit `deskAutoFollow`/`mobAutoFollow` state machine + `overflow-anchor: none` so scrolling up at any time while streaming stays locked at the reader's position instead of jumping back to the bottom.
+
 ## [1.0.28] - 2026-12-17
 
 ### Fixed & Improved
